@@ -1,5 +1,5 @@
-// Phase-0 Executable Seed & NIKOS Formal Soundness Harness for nitpick-ide (shaglama/nitpick-ide, Linux-only).
-mod:nitpick_ide_seed;
+// Phase-0 Executable Seed & NIKOS Formal Soundness Harness for npkforge (shaglama/npkforge, Linux-only).
+mod:npkforge_seed;
 
 pub fixed int64:SYS_INOTIFY_INIT1   = 294i64;        // Linux x86_64 LP64 verified
 pub fixed int64:SYS_GETDENTS64      = 217i64;        // Linux x86_64 LP64 verified
