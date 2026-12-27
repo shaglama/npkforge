@@ -5,7 +5,8 @@ Date: 2026-12-27
 
 - **Upstream Repository**: `https://github.com/shaglama/nitpick-ide` (skeleton commit `9c67a7edb24d30b30dd58d38507e67157bf25928`)
 - **Ecosystem Build Tier**: `Tier 5` (Linux-only)
-- **Scope**: `36` Work Packages | `14` Frozen Interface Ports | `28` Acceptance Gates
+- **Scope**: `40` Work Packages | `17` Frozen Interface Ports | `33` Acceptance Gates
+- **Toolchain prerequisites**: `12` items (`EXT-IDE-01..12`, blueprint section 1.1); `WP-IDE-20` and `WP-IDE-29` are deferred behind them
 
 ## Included Blueprints
 - `research/NITPICK-IDE-MASTER-BLUEPRINT.md`

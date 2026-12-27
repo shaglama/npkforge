@@ -7,7 +7,7 @@
 [project]
 name        = "nitpick_ide"
 version     = "0.1.0"
-description = "Zero-Electron <35 MiB 120 Hz Linux IDE: SumTree Rope, inotify, LSP/Yama-DAP, SO_PEERCRED MCP & Proof Gutter"
+description = "Zero-Electron <35 MiB 120 Hz Linux IDE on the npkgui editor: inotify, LSP/Yama-DAP, SO_PEERCRED MCP & Proof Gutter"
 authors     = ["Randy"]
 target      = "executable"
 
@@ -38,6 +38,9 @@ lld-flags     = ["-static"]
 #   npksvg
 #   npkaudio
 #   npkvideo
+# Outside the 17-repository stack, for regex search only (blueprint EXT-IDE-10; its matching engines are not built yet):
+#   nitpick-regex
+# Programs found at run time, never linked (blueprint section 1.1): nitpickd, npkc, z3, llc/opt/ld.lld, lldb-dap or gdb.
 [dependencies]
 
 # Compile, link, run, exit 0. Add a table for each suite as its directory gets its first test, not before.
