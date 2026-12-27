@@ -1,0 +1,121 @@
+// Phase-0 Executable Seed & NIKOS Formal Soundness Harness for nitpick-ide (shaglama/nitpick-ide, Linux-only).
+mod:nitpick_ide_seed;
+
+pub fixed int64:SYS_INOTIFY_INIT1   = 294i64;        // Linux x86_64 LP64 verified
+pub fixed int64:SYS_GETDENTS64      = 217i64;        // Linux x86_64 LP64 verified
+pub fixed int64:SO_PEERCRED_LINUX   = 17i64;         // 0x11 (struct ucred = 12 bytes)
+pub fixed int64:PR_SET_PTRACER_YAMA = 1499557217i64; // 0x59616D61 ("Yama" ptrace grant)
+
+// 1. Zed-Class `SumTree` Rope `TextSummary` Associative Monoid (`O(log N)` UTF-8 <-> UTF-16 <-> Line/Col + O(1) Trojan-Source Count!).
+#[derive(Copy)]
+pub struct:RopeSummary = {
+    int64:bytes;
+    int64:utf16_units;
+    int64:newlines;
+    int64:first_line_bytes;
+    int64:last_line_bytes;
+    int64:longest_line_bytes;
+    int64:bidi_controls;
+};
+
+pub func:clamp_rope_metric = int64(int64:v) pure never fails {
+    pass (is (v < 0i64) : 0i64 : (is (v > 1073741824i64) : 1073741824i64 : v));
+};
+
+pub func:sumtree_add_summary = RopeSummary(RopeSummary:lhs, RopeSummary:rhs) pure never fails {
+    int64:lb = raw clamp_rope_metric(lhs.bytes);
+    int64:rb = raw clamp_rope_metric(rhs.bytes);
+    int64:lu = raw clamp_rope_metric(lhs.utf16_units);
+    int64:ru = raw clamp_rope_metric(rhs.utf16_units);
+    int64:ln = raw clamp_rope_metric(lhs.newlines);
+    int64:rn = raw clamp_rope_metric(rhs.newlines);
+    int64:lf = raw clamp_rope_metric(lhs.first_line_bytes);
+    int64:ll = raw clamp_rope_metric(lhs.last_line_bytes);
+    int64:rf = raw clamp_rope_metric(rhs.first_line_bytes);
+    int64:rl = raw clamp_rope_metric(rhs.last_line_bytes);
+    int64:lm = raw clamp_rope_metric(lhs.longest_line_bytes);
+    int64:rm = raw clamp_rope_metric(rhs.longest_line_bytes);
+    int64:lc = raw clamp_rope_metric(lhs.bidi_controls);
+    int64:rc = raw clamp_rope_metric(rhs.bidi_controls);
+
+    int64:stitched_mid = ll + rf;
+    int64:merged_first = is (ln == 0i64) : (lb + rf) : lf;
+    int64:merged_last  = is (rn == 0i64) : (ll + rb) : rl;
+    int64:max_lr = is (lm >= rm) : lm : rm;
+    int64:merged_max = is (stitched_mid >= max_lr) : stitched_mid : max_lr;
+
+    pass RopeSummary{
+        bytes: lb + rb,
+        utf16_units: lu + ru,
+        newlines: ln + rn,
+        first_line_bytes: merged_first,
+        last_line_bytes: merged_last,
+        longest_line_bytes: merged_max,
+        bidi_controls: lc + rc
+    };
+};
+
+// 2. Inverted MCP `AF_UNIX` + `SO_PEERCRED` Security Gate.
+// Defeats CVE-2026-11624 (DNS rebinding), CVE-2026-82217 / CVE-2025-54135 (CurXecute dotfile write), & CVE-2025-54136 (MCPoison hash drift).
+pub func:mcp_uds_request_allowed = bool(int64:peer_euid, int64:host_euid, int64:sock_mode, bool:ws_trusted, int64:cfg_hash, int64:trusted_cfg_hash, bool:is_mutating, bool:touches_dotfile, bool:human_diff_approved, bool:inside_ws_root) pure never fails {
+    if ((peer_euid < 0i64) || (peer_euid != host_euid)) { pass false; }
+    if (sock_mode != 384i64) { pass false; } // Must be strict 0600 octal (384 decimal) inside 0700 $XDG_RUNTIME_DIR
+    if (!inside_ws_root) { pass false; }
+    if ((!ws_trusted) || (cfg_hash != trusted_cfg_hash)) { pass false; }
+    if ((is_mutating || touches_dotfile) && (!human_diff_approved)) { pass false; }
+    pass true;
+};
+
+// 3. Content-Addressed `npkmake` / `npkprove` Live Proof-Gutter Elision Gate (`--obligations -> --elide`).
+pub func:can_elide_proof_obligation = bool(bool:ws_trusted, int64:ast_hash, int64:cached_ast_hash, int64:callee_hash, int64:cached_callee_hash, int64:prover_ver, int64:cached_prover_ver, int64:cached_ticks, int64:tick_budget) pure never fails {
+    if (!ws_trusted) { pass false; }
+    if ((ast_hash != cached_ast_hash) || (callee_hash != cached_callee_hash) || (prover_ver != cached_prover_ver)) { pass false; }
+    if ((cached_ticks <= 0i64) || (tick_budget <= 0i64)) { pass false; }
+    pass (cached_ticks <= tick_budget);
+};
+
+pub func:nikos_proof_harness = int32() never fails {
+    // 1. SumTree stitches "abc\ndef" (7B, 1 nl, first=3, last=3) + "ghi\nj" (5B, 1 nl, first=3, last=1) -> mid line "defghi" = 6B longest!
+    RopeSummary:c1 = RopeSummary{ bytes: 7i64, utf16_units: 7i64, newlines: 1i64, first_line_bytes: 3i64, last_line_bytes: 3i64, longest_line_bytes: 3i64, bidi_controls: 0i64 };
+    RopeSummary:c2 = RopeSummary{ bytes: 5i64, utf16_units: 5i64, newlines: 1i64, first_line_bytes: 3i64, last_line_bytes: 1i64, longest_line_bytes: 3i64, bidi_controls: 1i64 };
+    RopeSummary:m = raw sumtree_add_summary(c1, c2);
+    if ((m.bytes != 12i64) || (m.newlines != 2i64) || (m.longest_line_bytes != 6i64) || (m.bidi_controls != 1i64)) { pass 1i32; }
+
+    // 2. MCP gate: blocks unapproved dotfile write (`CVE-2025-54135`) & drifted config hash (`CVE-2025-54136`); allows approved same-UID edit
+    if (raw mcp_uds_request_allowed(1000i64, 1000i64, 384i64, true, 999i64, 999i64, true, true, false, true)) { pass 2i32; }
+    if (raw mcp_uds_request_allowed(1000i64, 1000i64, 384i64, true, 111i64, 999i64, false, false, true, true)) { pass 3i32; }
+    if (!(raw mcp_uds_request_allowed(1000i64, 1000i64, 384i64, true, 999i64, 999i64, true, false, true, true))) { pass 4i32; }
+
+    // 3. Proof elision: elides unchanged AST+callees within TickBudget; invalidates when callee contract changes
+    if (!(raw can_elide_proof_obligation(true, 42i64, 42i64, 77i64, 77i64, 1i64, 1i64, 2500i64, 10000i64))) { pass 5i32; }
+    if (raw can_elide_proof_obligation(true, 42i64, 42i64, 88i64, 77i64, 1i64, 1i64, 2500i64, 10000i64)) { pass 6i32; }
+
+    pass 0i32;
+};
+
+func:main = int32(cstring[]:argv) {
+    if (argv.len < 0i64) { exit 2i32; }
+    exit (raw nikos_proof_harness());
+};
+
+// Exit codes: nitpick-libs/PLAYBOOK.md section 3 (DriverLeak = 103 is this stack's own; the PLAYBOOK assigns none).
+func:failsafe = int32(Error:e) {
+    pick (e) {
+        (OutOfBounds)       { exit 94i32; },
+        (IntOverflow)       { exit 93i32; },
+        (DivByZero)         { exit 97i32; },
+        (DivOverflow)       { exit 98i32; },
+        (ShiftRange)        { exit 115i32; },
+        (LimitViolated)     { exit 109i32; },
+        (DecreasesViolated) { exit 108i32; },
+        (HeapOom)           { exit 92i32; },
+        (HeapBadRequest)    { exit 91i32; },
+        (StackExhausted)    { exit 106i32; },
+        (MachineFault)      { exit 107i32; },
+        (Unreachable)       { exit 95i32; },
+        (WildLeak)          { exit 96i32; },
+        (DriverLeak)        { exit 103i32; },
+        (*)                 { exit 99i32; }
+    }
+    exit 9i32;
+};
