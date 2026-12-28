@@ -3,7 +3,7 @@ Date: 2026-12-27
 Project: `npkforge` (Linux-Native Zero-Electron `120 Hz` IDE Library & Turnkey Workbench: Editor on `npkgui`'s `CodeEditorAnvil` and Its One Text Buffer, `inotify`/`getdents64` Indexer, LSP 3.17 + Yama-Safe DAP Client, `AF_UNIX` `SO_PEERCRED` Inverted MCP Control Plane & Live `npkc --obligations` + Z3 Proof Gutter in Nitpick)
 Target Repository: `https://github.com/shaglama/npkforge` (skeleton commit `9c67a7edb24d30b30dd58d38507e67157bf25928`, `Apache-2.0`)
 Platform Scope: **100% Linux-Focused** (Zero Windows/macOS shims; zero Electron, Chromium, Node.js, or Eclipse Theia WebViews; `< 35 MiB` idle RSS pure-Nitpick native Linux desktop workbench + embeddable IDE library)
-Companion Repositories: `npkgui` (`80aed38`), `npkrender-gui` (`c3dab1e`), `npkterm` (`35ef4e3`), `npkdocview` (`44b2d8c`), `npktest-ui` (`8aabfed`), `npkbus` (`b0e6b5c`), `npksvg` (`2afffbb`), `npkaudio` (`ee13f39`), `npkvideo` (`bcd6a8d`), `npkprove` (`a5919cc`), `ncc` (`7a6bca5`)
+Companion Repositories: `npkgui` (`80aed38`), `npkrender-scene` (`c3dab1e`), `npkterm` (`35ef4e3`), `npkdocview` (`44b2d8c`), `npktest-ui` (`8aabfed`), `npkbus` (`b0e6b5c`), `npksvg` (`2afffbb`), `npkaudio` (`ee13f39`), `npkvideo` (`bcd6a8d`), `npkprove` (`a5919cc`), `ncc` (`7a6bca5`)
 Mandate: `safety > correctness > performance > all else` (`100% --extra-picky=no-wildx`, `HL4` `CVE-2021-42574` Trojan-Source defense, SHA-256 Workspace Trust + `SO_PEERCRED` human-gated MCP defeating 15 2025–2026 IDE/MCP CVEs, live `npkc --obligations` + Z3 proof gutter, NIKOS `SAFE` seed)
 
 # `npkforge` Master Architecture & Parallel Implementation Blueprint
